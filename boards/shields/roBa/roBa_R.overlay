@@ -1,5 +1,6 @@
 #include "roBa.dtsi"
 #include <input/processors.dtsi>
+#include <scroll-snap.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 // P0.10 is used as a matrix column (and P0.09 as SPI CS); on Zephyr 4.1 the
@@ -32,24 +33,29 @@
 
         // FUNCTION-layer ball scrolling (replaces the old driver-side
         // `scroll-layers = <1>;`):
-        //   1. &zip_xy_scaler 1 8 — eighth speed (started at 1/4, halved
-        //      again after hardware testing: even 1/4 raced at 800 CPI).
-        //      track-remainders means sub-tick motion still accumulates
-        //      instead of rounding to zero. Applied to cursor X/Y BEFORE
-        //      the mapper, so base-layer cursor movement (no processors)
-        //      keeps full speed.
+        //   1. &zip_xy_scaler 1 10 — tenth speed (tuned on hardware: 1/4
+        //      and 1/8 still too hot at 800 CPI). track-remainders means
+        //      sub-tick motion still accumulates instead of rounding to
+        //      zero. Applied to cursor X/Y BEFORE the mapper, so base-layer
+        //      cursor movement (no processors) keeps full speed.
         //   2. &zip_y_scaler (-1) 1 — sign-flip Y before mapping, because the
         //      sensor is physically 180-deg rotated (same reason the cursor
         //      path needs invert-y): ball-down should scroll the page down.
         //   3. &zip_xy_to_scroll_mapper — maps X->HWHEEL, Y->WHEEL (per ZMK's
         //      code_mapper.dtsi). Horizontal scroll then depends on the host:
         //      many apps ignore REL_HWHEEL; browsers do support it.
+        //   4. &zip_scroll_snap — dominant-axis lock: snaps scrolling to the
+        //      nearest axis (vertical OR horizontal) and locks it until
+        //      motion stops, so diagonal ball rolls don't fight page
+        //      navigation. From the kot149/zmk-scroll-snap module (see
+        //      west.yml); default thresholds/timings per its README.
         scroller {
             layers = <1>;
             input-processors =
-                <&zip_xy_scaler 1 8>,
+                <&zip_xy_scaler 1 10>,
                 <&zip_y_scaler (-1) 1>,
-                <&zip_xy_to_scroll_mapper>;
+                <&zip_xy_to_scroll_mapper>,
+                <&zip_scroll_snap>;
         };
     };
 };
