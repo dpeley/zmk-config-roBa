@@ -80,8 +80,10 @@
 
         // Was CONFIG_PMW3610_CPI=800
         cpi = <800>;
-        // Was CONFIG_PMW3610_ORIENTATION_180=y (180 degrees = invert both axes)
-        invert-x;
+        // Was CONFIG_PMW3610_ORIENTATION_180=y. kumamuk and badjeff drivers
+        // disagree on native axis signs: 180deg here is invert-Y only
+        // (X is natively correct). Verified on hardware: invert-x made
+        // horizontal movement mirrored.
         invert-y;
 
         evt-type = <INPUT_EV_REL>;
