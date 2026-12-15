@@ -8,23 +8,10 @@
     quick-tap-ms = <40>;
 };
 
-&trackball {
-    //    automouse-layer = <4>;
-
-    scroll-layers = <1>;
-
-    // arrows {
-    //     layers = <3>;
-    //     bindings =
-    //         <&kp RIGHT_ARROW>,
-    //         <&kp LEFT_ARROW>,
-    //         <&kp UP_ARROW>,
-    //         <&kp DOWN_ARROW>;
-    //     tick = <10>;
-    //     wait-ms = <5>;
-    //     tap-ms = <5>;
-    // };
-};
+// The old &trackball { scroll-layers = <1>; ... } block was removed: those are
+// kumamuk driver properties that don't exist in badjeff's zmk-0.4 driver.
+// Layer-conditional scrolling (ball scrolls while FUNCTION is held) is now
+// configured on trackball_listener in roBa_R.overlay via input processors.
 
 / {
     combos { compatible = "zmk,combos"; };
@@ -47,6 +34,41 @@
             #binding-cells = <2>;
             tapping-term-ms = <200>;
         };
+
+        // ESC thumb key: tap = ESC, hold = Media layer (both unchanged),
+        // double-tap = toggle NUM (layer 2) on, locked so it survives
+        // releasing/re-pressing other layer keys. &tog is a locking behavior,
+        // so the locked NUM can only be dropped by &to/&tog (see
+        // dot_num_unlock_td below).
+        esc_media_td: esc_media_td {
+            compatible = "zmk,behavior-tap-dance";
+            label = "ESC_MEDIA_TD";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&lt 4 ESC>, <&tog 2>;
+        };
+
+        // NUM layer DOT key: tap = DOT, double-tap = &to 0, which disables
+        // every layer except the default and returns the keyboard to its
+        // default state (unlocks a NUM layer locked from the ESC key).
+        dot_num_unlock_td: dot_num_unlock_td {
+            compatible = "zmk,behavior-tap-dance";
+            label = "DOT_NUM_UNLOCK_TD";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&kp DOT>, <&to 0>;
+        };
+
+        // baseLayer encoder: real mouse-wheel scrolling. Polarity kept from
+        // the old PAGE_DOWN/PAGE_UP binding (increment/CW = down); swap the
+        // two bindings if the direction feels wrong.
+        encoder_scroll: encoder_scroll {
+            compatible = "zmk,behavior-sensor-rotate";
+            label = "ENCODER_SCROLL";
+            #sensor-binding-cells = <0>;
+            tap-ms = <5>;
+            bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
+        };
     };
 
     keymap {
@@ -57,10 +79,10 @@
 &kp Q           &kp W           &kp F        &kp P             &kp B                                        &kp J            &kp L              &kp U        &kp Y            &kp SQT
 &mt LEFT_WIN A  &mt LEFT_ALT R  &mt LCTRL S  &mt LEFT_SHIFT T  &kp G        &kp PRINTSCREEN      &kp RC(F)  &kp M            &mt RIGHT_SHIFT N  &mt RCTRL E  &mt RIGHT_ALT I  &mt RIGHT_WIN O
 &kp Z           &kp X           &kp C        &kp D             &kp V        &mo 6                &mo 6      &kp K            &kp H              &kp COMMA    &kp DOT          &lt 5 SLASH
-&mkp MCLK       &mkp LCLK       &mkp RCLK    &lt 4 ESC         &lt 3 SPACE  &lt 5 TAB            &kp ENTER  &lt 2 BACKSPACE                                                   &lt 1 DELETE
+&mkp MCLK       &mkp LCLK       &mkp RCLK    &esc_media_td     &lt 3 SPACE  &lt 5 TAB            &kp ENTER  &lt 2 BACKSPACE                                                   &lt 1 DELETE
             >;
 
-            sensor-bindings = <&inc_dec_kp PAGE_DOWN PAGE_UP>;
+            sensor-bindings = <&encoder_scroll>;
         };
 
         FUNCTION {
@@ -77,7 +99,7 @@
 &kp LEFT_BRACKET  &kp N7        &kp N8        &kp N9        &kp RIGHT_BRACKET                        &kp RG(TAB)  &kp RG(RC(LEFT_ARROW))  &kp RG(RC(F4))  &kp RG(RC(D))  &kp RG(RC(RIGHT))
 &kp SEMICOLON     &kp NUMBER_4  &kp N5        &kp NUMBER_6  &kp EQUAL          &none          &none  &none        &kp RSHIFT              &kp RCTRL       &kp RIGHT_ALT  &kp RIGHT_WIN
 &kp GRAVE         &kp NUMBER_1  &kp NUMBER_2  &kp NUMBER_3  &kp BACKSLASH      &none          &none  &none        &none                   &none           &none          &none
-&trans            &trans        &trans        &kp DOT       &kp N0             &kp MINUS      &none  &none                                                               &none
+&trans            &trans        &trans        &dot_num_unlock_td  &kp N0             &kp MINUS      &none  &none                                                               &none
             >;
         };
 
@@ -111,7 +133,10 @@
 &trans           &trans        &trans         &kp ESC      &kp SPACE  &none      &kp ENTER  &kp BSPC                                          &none
             >;
 
-            sensor-bindings = <&inc_dec_kp LC(RS(TAB)) LC(TAB)>;
+            // Zoom wheel. Ctrl+/- is used because ZMK's key press behaviors
+            // can't emulate a true ctrl+scroll-wheel gesture (there is no
+            // modified-scroll behavior); this matches the ARROW layer zoom.
+            sensor-bindings = <&inc_dec_kp LC(MINUS) LC(KP_PLUS)>;
         };
 
         Bluetooth {
