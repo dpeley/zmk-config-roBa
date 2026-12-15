@@ -32,11 +32,12 @@
 
         // FUNCTION-layer ball scrolling (replaces the old driver-side
         // `scroll-layers = <1>;`):
-        //   1. &zip_xy_scaler 1 4 — quarter speed; the ball is 800 CPI, so
-        //      raw scrolling raced through pages. track-remainders means
-        //      sub-tick motion still accumulates instead of rounding to
-        //      zero. Applied to cursor X/Y BEFORE the mapper, so base-layer
-        //      cursor movement (no processors) keeps full speed.
+        //   1. &zip_xy_scaler 1 8 — eighth speed (started at 1/4, halved
+        //      again after hardware testing: even 1/4 raced at 800 CPI).
+        //      track-remainders means sub-tick motion still accumulates
+        //      instead of rounding to zero. Applied to cursor X/Y BEFORE
+        //      the mapper, so base-layer cursor movement (no processors)
+        //      keeps full speed.
         //   2. &zip_y_scaler (-1) 1 — sign-flip Y before mapping, because the
         //      sensor is physically 180-deg rotated (same reason the cursor
         //      path needs invert-y): ball-down should scroll the page down.
@@ -46,7 +47,7 @@
         scroller {
             layers = <1>;
             input-processors =
-                <&zip_xy_scaler 1 4>,
+                <&zip_xy_scaler 1 8>,
                 <&zip_y_scaler (-1) 1>,
                 <&zip_xy_to_scroll_mapper>;
         };
