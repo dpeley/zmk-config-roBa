@@ -11,14 +11,15 @@
 // &msc (base layer encoder scroll) is a VELOCITY behavior: per-tick move
 // = speed x trigger-period-ms / 1000, and behavior_input_two_axis.c
 // TRUNCATES each move and discards the fractional remainder on release.
-// With stock timing parameters the accumulated movement per detent can
-// stay under 1.0 tick, and every detent then rounds to zero — hence scroll
-// doing nothing while discrete inc_dec_kp behaviors (volume/zoom) worked.
-// Here every parameter is explicit so the arithmetic is deterministic:
-//   10 counts/s (ZMK_POINTING_DEFAULT_SCRL_VAL default) x 150ms tap-ms
-//   = 1.5 wheel ticks per detent, with the ramp and start delay off.
-// Tune step size via encoder_scroll tap-ms below, or by defining
-// ZMK_POINTING_DEFAULT_SCRL_VAL before the pointing.h include.
+// With stock defaults the per-detent yield stays under 1.0 tick and every
+// detent rounds to zero. Explicit parameters keep the arithmetic known:
+//   yield/detent = speed x tap-ms/1000.
+// The bindings below pass explicit velocities (MOVE_Y(±40) = 40 counts/s,
+// per the zmk.dev mouse-emulation docs' custom-velocity form) so a SHORT
+// tap-ms still clears 1.0 tick: 40 counts/s x 40ms tap-ms = 1.6 ticks per
+// detent, delivered as one quick burst. Keeping tap-ms short matters:
+// each detent occupies the sensor pipeline for tap-ms, so long taps make
+// fast spins queue up and scroll long after your hand stops.
 &msc {
     time-to-max-speed-ms = <0>;
     acceleration-exponent = <0>;
@@ -80,14 +81,16 @@
         // baseLayer encoder: real mouse-wheel scrolling. Polarity kept from
         // the old PAGE_DOWN/PAGE_UP binding (increment/CW = down); swap the
         // two bindings if the direction feels wrong.
-        // tap-ms = 150 with the &msc overrides above = 1.5 scroll ticks per
-        // detent. Lower for finer, raise for coarser.
+        // Explicit velocity MOVE_Y(±40) + tap-ms 40 = 1.6 ticks per detent in
+        // a quick burst (see &msc comment above for the sizing rationale).
+        // Coarser: raise both numbers proportionally (e.g. ±60 / 50ms = 3
+        // ticks). Finer: lower both (e.g. ±25 / 40ms = 1 tick).
         encoder_scroll: encoder_scroll {
             compatible = "zmk,behavior-sensor-rotate";
             label = "ENCODER_SCROLL";
             #sensor-binding-cells = <0>;
-            tap-ms = <150>;
-            bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
+            tap-ms = <40>;
+            bindings = <&msc MOVE_Y(-40)>, <&msc MOVE_Y(40)>;
         };
     };
 
