@@ -51,7 +51,7 @@
 
     spi0_sleep: spi0_sleep {
         group1 {
-            procedural = <NRF_PSEL(SPIM_SCK, 0, 5)>,
+            psels = <NRF_PSEL(SPIM_SCK, 0, 5)>,
                 <NRF_PSEL(SPIM_MOSI, 0, 4)>,
                 <NRF_PSEL(SPIM_MISO, 0, 4)>;
             low-power-enable;
@@ -70,7 +70,7 @@
     cs-gpios = <&gpio0 9 GPIO_ACTIVE_LOW>;
 
     trackball: trackball@0 {
-        status = "okay"
+        status = "okay";
         // Renamed from "pixart,pmw3610" to avoid conflicting with Zephyr's
         // in-tree driver (badjeff zmk-pmw3610-driver, zmk-0.4 branch).
         compatible = "pixart,pmw3610-alt";

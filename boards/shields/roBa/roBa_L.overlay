@@ -1,6 +1,6 @@
 #include "roBa.dtsi"
 
-// P0.09/P0.10 are used as matrix columns; on Zephyr 4.1 the old
+// P0.09 and P0.10 are used as matrix columns 4/5; on Zephyr 4.1 the old
 // CONFIG_NFCT_PINS_AS_GPIOS=y Kconfig moved to a UICR devicetree property.
 &uicr {
     nfct-pins-as-gpios;
@@ -12,6 +12,8 @@
             , <&xiao_d 9 GPIO_ACTIVE_HIGH> 
             , <&xiao_d 8 GPIO_ACTIVE_HIGH> 
             , <&xiao_d 7 GPIO_ACTIVE_HIGH>
+            , <&gpio0 10 GPIO_ACTIVE_HIGH>
+            , <&gpio0 9 GPIO_ACTIVE_HIGH>
             ;
 };
 
