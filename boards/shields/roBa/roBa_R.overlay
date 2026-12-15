@@ -1,6 +1,5 @@
 #include "roBa.dtsi"
 #include <input/processors.dtsi>
-#include <scroll-snap.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 // P0.10 is used as a matrix column (and P0.09 as SPI CS); on Zephyr 4.1 the
@@ -44,18 +43,18 @@
         //   3. &zip_xy_to_scroll_mapper — maps X->HWHEEL, Y->WHEEL (per ZMK's
         //      code_mapper.dtsi). Horizontal scroll then depends on the host:
         //      many apps ignore REL_HWHEEL; browsers do support it.
-        //   4. &zip_scroll_snap — dominant-axis lock: snaps scrolling to the
-        //      nearest axis (vertical OR horizontal) and locks it until
-        //      motion stops, so diagonal ball rolls don't fight page
-        //      navigation. From the kot149/zmk-scroll-snap module (see
-        //      west.yml); default thresholds/timings per its README.
+        // NOTE: kot149/zmk-scroll-snap (&zip_scroll_snap, dominant-axis lock)
+        // was TRIED HERE and removed: source review found its 1500-count
+        // immediate threshold unreachable at 1:10 scale (permanent 10-sample
+        // swallow/burst cycle on every 200ms idle), its idle reset clears the
+        // axis lock mid-scroll, and DIRECTION_NONE silently deletes buffered
+        // motion. Do not re-add without patching the module.
         scroller {
             layers = <1>;
             input-processors =
                 <&zip_xy_scaler 1 10>,
                 <&zip_y_scaler (-1) 1>,
-                <&zip_xy_to_scroll_mapper>,
-                <&zip_scroll_snap>;
+                <&zip_xy_to_scroll_mapper>;
         };
     };
 };
