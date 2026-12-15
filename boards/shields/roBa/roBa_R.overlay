@@ -1,4 +1,12 @@
 #include "roBa.dtsi"
+#include <input/processors.dtsi>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
+// P0.10 is used as a matrix column (and P0.09 as SPI CS); on Zephyr 4.1 the
+// old CONFIG_NFCT_PINS_AS_GPIOS=y Kconfig moved to a UICR devicetree property.
+&uicr {
+    nfct-pins-as-gpios;
+};
 
 &default_transform {
     col-offset = <6>;
@@ -19,6 +27,14 @@
         status = "okay";
         compatible = "zmk,input-listener";
         device = <&trackball>;
+
+        // Replaces the old driver-side `scroll-layers = <1>;` property:
+        // while FUNCTION (layer 1) is held, ball movement scrolls instead of
+        // moving the cursor.
+        scroller {
+            layers = <1>;
+            input-processors = <&zip_xy_to_scroll_mapper>;
+        };
     };
 };
 
@@ -41,7 +57,7 @@
     };
 };
 
-&xiao_serial { status = "disabled"; };
+&xiao_serial { status = "disabled"; }
 
 &spi0 {
     status = "okay";
@@ -53,9 +69,21 @@
 
     trackball: trackball@0 {
         status = "okay";
-        compatible = "pixart,pmw3610";
+        // Renamed from "pixart,pmw3610" to avoid conflicting with Zephyr's
+        // in-tree driver (badjeff zmk-pmw3610-driver, zmk-0.4 branch).
+        compatible = "pixart,pmw3610-alt";
         reg = <0>;
         spi-max-frequency = <2000000>;
         irq-gpios = <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+
+        // Was CONFIG_PMW3610_CPI=800
+        cpi = <800>;
+        // Was CONFIG_PMW3610_ORIENTATION_180=y (180 degrees = invert both axes)
+        invert-x;
+        invert-y;
+
+        evt-type = <INPUT_EV_REL>;
+        x-input-code = <INPUT_REL_X>;
+        y-input-code = <INPUT_REL_Y>;
     };
 };

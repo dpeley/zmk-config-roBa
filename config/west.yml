@@ -2,15 +2,18 @@ manifest:
   remotes:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
-    - name: kumamuk-git
-      url-base: https://github.com/kumamuk-git
+    - name: badjeff
+      url-base: https://github.com/badjeff
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: v0.3-branch
-      import: app/west.yml
-    - name: zmk-pmw3610-driver
-      remote: kumamuk-git
       revision: main
+      import: app/west.yml
+    # kumamuk-git's driver conflicts with Zephyr 4.1+'s in-tree pixart,pmw3610
+    # driver. badjeff's zmk-0.4 branch is the same driver lineage renamed to
+    # pixart,pmw3610-alt / CONFIG_PMW3610_ALT_* to coexist with the Zephyr one.
+    - name: zmk-pmw3610-driver
+      remote: badjeff
+      revision: zmk-0.4
   self:
     path: config
