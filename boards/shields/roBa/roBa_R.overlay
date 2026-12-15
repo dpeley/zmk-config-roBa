@@ -1,5 +1,6 @@
 #include "roBa.dtsi"
 #include <input/processors.dtsi>
+#include <scroll-snap.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 
 // P0.10 is used as a matrix column (and P0.09 as SPI CS); on Zephyr 4.1 the
@@ -32,8 +33,9 @@
 
         // FUNCTION-layer ball scrolling (replaces the old driver-side
         // `scroll-layers = <1>;`):
-        //   1. &zip_xy_scaler 1 10 — tenth speed (tuned on hardware: 1/4
-        //      and 1/8 still too hot at 800 CPI). track-remainders means
+        //   1. &zip_xy_scaler 3 40 — 0.075x speed (hardware tuning ladder:
+        //      1/4 -> 1/8 -> 1/10 -> 3/40, each step validated on hardware;
+        //      3/40 is exactly a 25% drop from 1/10). track-remainders means
         //      sub-tick motion still accumulates instead of rounding to
         //      zero. Applied to cursor X/Y BEFORE the mapper, so base-layer
         //      cursor movement (no processors) keeps full speed.
@@ -43,18 +45,22 @@
         //   3. &zip_xy_to_scroll_mapper — maps X->HWHEEL, Y->WHEEL (per ZMK's
         //      code_mapper.dtsi). Horizontal scroll then depends on the host:
         //      many apps ignore REL_HWHEEL; browsers do support it.
-        // NOTE: kot149/zmk-scroll-snap (&zip_scroll_snap, dominant-axis lock)
-        // was TRIED HERE and removed: source review found its 1500-count
-        // immediate threshold unreachable at 1:10 scale (permanent 10-sample
-        // swallow/burst cycle on every 200ms idle), its idle reset clears the
-        // axis lock mid-scroll, and DIRECTION_NONE silently deletes buffered
-        // motion. Do not re-add without patching the module.
+        //   4. &zip_scroll_snap — dominant-axis lock (kot149/zmk-scroll-snap).
+        //      HARDWARE-VERIFIED working: the earlier regression attributed to
+        //      it was actually a flashing mix-up (mixed artifacts between
+        //      halves/builds). Do not remove on static-analysis grounds alone;
+        //      see ab0aa588's commit message for the known latent quirks
+        //      (sample warmup gate, idle reset clearing lock, diagonal TODO).
+        //      If swallow-then-burst lurches appear at this slower rate
+        //      (smaller deltas feed the sample gate), tune require-n-samples
+        //      down / immediate-snap-threshold down on this node.
         scroller {
             layers = <1>;
             input-processors =
-                <&zip_xy_scaler 1 10>,
+                <&zip_xy_scaler 3 40>,
                 <&zip_y_scaler (-1) 1>,
-                <&zip_xy_to_scroll_mapper>;
+                <&zip_xy_to_scroll_mapper>,
+                <&zip_scroll_snap>;
         };
     };
 };

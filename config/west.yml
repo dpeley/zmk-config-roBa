@@ -4,6 +4,8 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: badjeff
       url-base: https://github.com/badjeff
+    - name: kot149
+      url-base: https://github.com/kot149
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -15,5 +17,15 @@ manifest:
     - name: zmk-pmw3610-driver
       remote: badjeff
       revision: zmk-0.4
+    # Dominant-axis lock for trackball scroll (snap xy scroll to nearest
+    # axis, lock until motion stops). CI-verified against ZMK v0.4/Zephyr 4.1,
+    # and HARDWARE-VERIFIED on this keyboard (Dec 2026): the sensitivity /
+    # inversion / no-lock symptoms previously blamed on this module were
+    # traced to a flashing mix-up, not the module. Earlier source-review
+    # concerns (10-sample warmup gate, idle reset clearing the lock, diagonal
+    # TODO) remain documented in ab0aa588 but do not manifest in practice.
+    - name: zmk-scroll-snap
+      remote: kot149
+      revision: v1
   self:
     path: config
